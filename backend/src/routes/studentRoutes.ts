@@ -8,12 +8,13 @@ import {
   createProfile,
   getProfile,
   updateProfile,
-  uploadResume
+  uploadResume,
+  getMyReports
 } from "../controllers/studentController";
-// import {
-//   createProfile
-// }
-///from "../controllers/studentController";
+import {
+  authorize
+}
+from "../middleware/roleMiddleware";
 
 const router = Router();
 
@@ -39,5 +40,12 @@ router.post(
   authenticate,
   upload.single("resume"),
   uploadResume
+);
+
+router.get(
+  "/reports",
+  authenticate,
+  authorize("student"),
+  getMyReports
 );
 export default router;

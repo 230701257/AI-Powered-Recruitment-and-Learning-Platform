@@ -2,12 +2,12 @@ import pool from "../config/db";
 import { generateInterviewQuestion }
 from "./aiService";
 
-
-export const startInterview =
-async (
+export const startInterview = async (
   userId: number,
   roleName: string,
-  skills: string
+  skills: string,
+  templateId?: number,
+  totalQuestions: number = 5
 ) => {
 
   const [result]: any =
@@ -19,15 +19,19 @@ async (
         title,
         role_name,
         interview_type,
-        status
+        status,
+        template_id,
+        total_questions
       )
       VALUES
-      (?, ?, ?, 'mock', 'active')
+      (?, ?, ?, 'mock', 'active', ?, ?)
       `,
       [
         userId,
         `${roleName} Interview`,
-        roleName
+        roleName,
+        templateId || null,
+        totalQuestions
       ]
     );
 
@@ -77,7 +81,9 @@ export const getInterviewById = async (
     );
 
   if (interviews.length === 0) {
-    throw new Error("Interview not found");
+    throw new Error(
+      "Interview not found"
+    );
   }
 
   return interviews[0];
@@ -137,6 +143,8 @@ async (
     currentQuestion:
       currentQuestion.question_text,
     questionNumber:
-      currentQuestion.sequence_no
+      currentQuestion.sequence_no,
+    totalQuestions:
+      interview.total_questions
   };
 };

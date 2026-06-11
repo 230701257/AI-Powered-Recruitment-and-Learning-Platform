@@ -1,4 +1,5 @@
 import pool from "../config/db";
+
 export const generateInterviewReport =
 async (
   interviewId: number
@@ -24,7 +25,7 @@ async (
 
   for (const response of responses) {
     totalScore +=
-      response.score || 0;
+      Number(response.score || 0);
   }
 
   const averageScore =
@@ -56,9 +57,8 @@ async (
     averageScore,
     recommendation
   };
+
 };
-
-
 
 export const saveInterviewReport =
 async (
@@ -93,6 +93,74 @@ async (
       responses.length
     );
 
+  let communicationScore = 60;
+  let confidenceScore = 60;
+
+  let strengths = "";
+  let weaknesses = "";
+  let recommendations = "";
+
+  if (averageScore >= 85) {
+
+    communicationScore = 90;
+    confidenceScore = 90;
+
+    strengths =
+      "Strong technical knowledge, excellent problem solving";
+
+    weaknesses =
+      "Minor improvement areas";
+
+    recommendations =
+      "Strong Hire";
+
+  }
+  else if (averageScore >= 70) {
+
+    communicationScore = 75;
+    confidenceScore = 75;
+
+    strengths =
+      "Good technical foundation";
+
+    weaknesses =
+      "Needs deeper understanding of advanced concepts";
+
+    recommendations =
+      "Hire";
+
+  }
+  else if (averageScore >= 50) {
+
+    communicationScore = 65;
+    confidenceScore = 65;
+
+    strengths =
+      "Basic understanding of concepts";
+
+    weaknesses =
+      "Needs more practical experience";
+
+    recommendations =
+      "Consider after further assessment";
+
+  }
+  else {
+
+    communicationScore = 50;
+    confidenceScore = 50;
+
+    strengths =
+      "Shows willingness to attempt answers";
+
+    weaknesses =
+      "Significant knowledge gaps";
+
+    recommendations =
+      "Not Recommended";
+
+  }
+
   await pool.query(
     `
     INSERT INTO interview_reports
@@ -114,12 +182,13 @@ async (
       interviewId,
       studentId,
       averageScore,
-      70,
-      75,
+      communicationScore,
+      confidenceScore,
       averageScore,
-      "Problem Solving",
-      "Needs more interview practice",
-      "Continue mock interviews"
+      strengths,
+      weaknesses,
+      recommendations
     ]
   );
+
 };

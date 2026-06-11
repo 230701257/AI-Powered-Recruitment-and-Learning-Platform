@@ -109,3 +109,22 @@ export const updateResumeUrl = async (
       "Resume uploaded successfully"
   };
 };
+
+export const getReports =
+async (
+  userId: number
+) => {
+
+  const [reports]: any =
+    await pool.query(
+      `
+      SELECT *
+      FROM interview_reports
+      WHERE student_id = ?
+      ORDER BY id DESC
+      `,
+      [userId]
+    );
+
+  return reports;
+};

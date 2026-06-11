@@ -13,6 +13,14 @@ import answerRoutes
 from "./routes/answerRoutes";
 import reportRoutes
 from "./routes/reportRoutes";
+import recruiterRoutes
+from "./routes/recruiterRoutes";
+import templateRoutes
+from "./routes/templateRoutes";
+import dashboardRoutes
+from "./routes/dashboardRoutes";
+
+
 dotenv.config();
 
 const app = express();
@@ -36,6 +44,18 @@ app.use(
 app.use(
   "/api/interviews",
   reportRoutes
+);
+app.use(
+  "/api/recruiters",
+  recruiterRoutes
+);
+app.use(
+  "/api/templates",
+  templateRoutes
+);
+app.use(
+  "/api/dashboard",
+  dashboardRoutes
 );
 app.get("/", (_, res) => {
   res.send("AI Interview Platform Backend Running");

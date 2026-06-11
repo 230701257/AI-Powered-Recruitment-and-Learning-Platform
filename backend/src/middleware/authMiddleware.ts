@@ -24,6 +24,7 @@ export const authenticate = (
     );
 
     (req as any).user = decoded;
+    console.log(decoded);
 
     next();
   } catch {
