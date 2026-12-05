@@ -1,11 +1,4 @@
 import api from "../api/api";
+import type { ReportListItem } from "../types";
 
-export const getMyReports = async () => {
-
-  const response =
-    await api.get(
-      "/students/reports"
-    );
-
-  return response.data;
-};
+export const getMyReports = async () => (await api.get<ReportListItem[]>("/student/reports")).data;

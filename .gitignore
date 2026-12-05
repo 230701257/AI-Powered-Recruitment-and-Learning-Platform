@@ -1,5 +1,24 @@
-node_modules
+node_modules/
+dist/
+build/
+coverage/
 .env
-dist
-build
-coverage
+.env.local
+*.log
+backend/uploads/*
+!backend/uploads/.gitkeep
+chroma-data/
+.DS_Store
+# Environment variables
+.env*
+!.env.example
+
+# Python environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# IDE
+.vscode/
+.idea/

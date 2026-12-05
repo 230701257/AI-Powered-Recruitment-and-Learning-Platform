@@ -1,23 +1,5 @@
 import api from "../api/api";
+import type { Analytics, DashboardRow } from "../types";
 
-export const getDashboardData =
-  async () => {
-
-    const response =
-      await api.get(
-        "/dashboard"
-      );
-
-    return response.data;
-};
-
-export const getAnalytics =
-  async () => {
-
-    const response =
-      await api.get(
-        "/dashboard/analytics"
-      );
-
-    return response.data;
-};
+export const getDashboardData = async () => (await api.get<DashboardRow[]>("/dashboard")).data;
+export const getAnalytics = async () => (await api.get<Analytics>("/dashboard/analytics")).data;

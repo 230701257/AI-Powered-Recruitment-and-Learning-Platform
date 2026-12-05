@@ -1,0 +1,29 @@
+# Optional: run the two infrastructure services (MySQL + ChromaDB) with Docker.
+# NOTE: written for convenience, not executed in the build environment (no Docker there).
+# The ChromaDB *client* in backend/package.json is v3.x, which needs a Chroma server 1.x.
+services:
+  mysql:
+    image: mysql:8.0
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-change-me}
+      MYSQL_DATABASE: ${DB_NAME:-ai_interview}
+    ports: ["3306:3306"]
+    volumes: [mysql_data:/var/lib/mysql]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1"]
+      interval: 5s
+      retries: 20
+
+  chroma:
+    image: chromadb/chroma:latest   # pin to a 1.x tag you have tested, e.g. chromadb/chroma:1.5.9
+    restart: unless-stopped
+    environment:
+      IS_PERSISTENT: "TRUE"
+      PERSIST_DIRECTORY: /data
+    ports: ["8000:8000"]
+    volumes: [chroma_data:/data]
+
+volumes:
+  mysql_data:
+  chroma_data:

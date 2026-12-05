@@ -1,51 +1,30 @@
 import { Router } from "express";
-// import upload
-// from "../middleware/uploadMiddleware";
-import upload from "../middleware/uploadMiddleware";
-import { authenticate }
-from "../middleware/authMiddleware";
+import { resumeUpload } from "../middleware/uploadMiddleware";
+import { authenticate } from "../middleware/authMiddleware";
+import { authorize } from "../middleware/roleMiddleware";
+import { validateBody } from "../middleware/validate";
+import { studentProfileSchema } from "../schemas";
 import {
   createProfile,
   getProfile,
   updateProfile,
   uploadResume,
-  getMyReports
+  getResume,
+  downloadResume,
+  getMyReports,
 } from "../controllers/studentController";
-import {
-  authorize
-}
-from "../middleware/roleMiddleware";
 
 const router = Router();
+router.use(authenticate, authorize("student"));
 
-router.post(
-  "/profile",
-  authenticate,
-  createProfile
-);
-router.get(
-  "/profile",
-  authenticate,
-  getProfile
-);
+router.post("/profile", validateBody(studentProfileSchema), createProfile);
+router.get("/profile", getProfile);
+router.put("/profile", validateBody(studentProfileSchema), updateProfile);
 
-router.put(
-  "/profile",
-  authenticate,
-  updateProfile
-);
+router.post("/resume", resumeUpload.single("resume"), uploadResume);
+router.get("/resume", getResume);
+router.get("/resume/file", downloadResume);
 
-router.post(
-  "/resume",
-  authenticate,
-  upload.single("resume"),
-  uploadResume
-);
+router.get("/reports", getMyReports);
 
-router.get(
-  "/reports",
-  authenticate,
-  authorize("student"),
-  getMyReports
-);
 export default router;

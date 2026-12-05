@@ -1,103 +1,53 @@
 import { Request, Response } from "express";
-
-// import {
-//   createInterview
-// }
-// from "../services/interviewService";
+import { currentUser } from "../middleware/authMiddleware";
+import { parseId } from "../middleware/validate";
 import {
-   startInterview,
+  startInterview,
   getInterviewById,
-  getCurrentInterviewState
+  getCurrentInterviewState,
+  listMyInterviews,
+  submitAnswer,
+  endInterview,
 } from "../services/interviewService";
-export const createInterviewSession =
-async (
-  req: Request,
-  res: Response
-): Promise<void> => {
+import { getOrCreateReport } from "../services/reportService";
 
-  try {
-
-    const user =
-      (req as any).user;
-
-    const {
-  roleName,
-  skills
-} = req.body;
-    const result =
-  await startInterview(
-    user.id,
-    roleName,
-    skills
-  );
-
-    res.status(201).json(result);
-
-  } catch (error: any) {
-
-    res.status(400).json({
-      message:
-        error.message
-    });
-
-  }
+export const createInterviewSession = async (req: Request, res: Response): Promise<void> => {
+  const user = currentUser(req);
+  const b = req.body;
+  const result = await startInterview(user.id, {
+    roleName: b.roleName,
+    requiredSkills: b.skills,
+    optionalSkills: b.optionalSkills,
+    jobDescription: b.jobDescription,
+    experienceLevel: b.experienceLevel,
+    difficulty: b.difficulty,
+    totalQuestions: b.totalQuestions,
+    durationMinutes: b.durationMinutes,
+  });
+  res.status(201).json(result);
 };
 
-export const getInterview = async (
-  req: Request,
-  res: Response
-): Promise<void> => {
-
-  try {
-
-    const interviewId =
-      Number(req.params.id);
-
-    const interview =
-      await getInterviewById(
-        interviewId
-      );
-
-    res.status(200).json(
-      interview
-    );
-
-  } catch (error: any) {
-
-    res.status(404).json({
-      message: error.message
-    });
-
-  }
+export const getMyInterviews = async (req: Request, res: Response): Promise<void> => {
+  res.json(await listMyInterviews(currentUser(req).id));
 };
 
-export const getCurrentInterview =
-async (
-  req: Request,
-  res: Response
-): Promise<void> => {
+export const getInterview = async (req: Request, res: Response): Promise<void> => {
+  res.json(await getInterviewById(parseId(req.params.id), currentUser(req)));
+};
 
-  try {
+export const getCurrentInterview = async (req: Request, res: Response): Promise<void> => {
+  res.json(await getCurrentInterviewState(parseId(req.params.id), currentUser(req)));
+};
 
-    const interviewId =
-      Number(req.params.id);
+export const submitInterviewAnswer = async (req: Request, res: Response): Promise<void> => {
+  const { questionId, answer } = req.body;
+  res.json(await submitAnswer(currentUser(req), parseId(req.params.id), questionId, answer));
+};
 
-    const result =
-      await getCurrentInterviewState(
-        interviewId
-      );
+export const endInterviewSession = async (req: Request, res: Response): Promise<void> => {
+  res.json(await endInterview(currentUser(req), parseId(req.params.id)));
+};
 
-    res.status(200).json(
-      result
-    );
-
-  } catch (error: any) {
-
-    res.status(404).json({
-      message:
-        error.message
-    });
-
-  }
-
+export const getInterviewReport = async (req: Request, res: Response): Promise<void> => {
+  res.json(await getOrCreateReport(parseId(req.params.id), currentUser(req)));
 };

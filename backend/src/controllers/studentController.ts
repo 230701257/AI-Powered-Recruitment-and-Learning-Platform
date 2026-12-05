@@ -1,168 +1,48 @@
+import fs from "fs";
 import { Request, Response } from "express";
-//import { createStudentProfile } from "../services/studentService";
+import { currentUser } from "../middleware/authMiddleware";
+import { AppError } from "../utils/AppError";
+import { resolveUploadPath } from "../middleware/uploadMiddleware";
 import {
   createStudentProfile,
   getStudentProfile,
-  updateStudentProfile,
-  updateResumeUrl,
-  getReports
+  upsertStudentProfile,
+  getReports,
 } from "../services/studentService";
+import { getResumeRecord, getResumeFilePath, processResumeUpload } from "../services/resumeService";
 
-export const createProfile = async (
-  req: Request,
-  res: Response
-): Promise<void> => {
-
-  try {
-
-    const user = (req as any).user;
-
-    const {
-      skills,
-      experienceYears
-    } = req.body;
-
-    const result =
-      await createStudentProfile(
-        user.id,
-        skills,
-        experienceYears
-      );
-
-    res.status(201).json(result);
-
-  } catch (error: any) {
-
-    res.status(400).json({
-      message: error.message
-    });
-
-  }
+export const createProfile = async (req: Request, res: Response): Promise<void> => {
+  const { skills, experienceYears } = req.body;
+  res.status(201).json(await createStudentProfile(currentUser(req).id, skills, experienceYears));
 };
 
-export const getProfile = async (
-  req: Request,
-  res: Response
-): Promise<void> => {
-
-  try {
-
-    const user = (req as any).user;
-
-    const profile =
-      await getStudentProfile(user.id);
-
-    res.status(200).json(profile);
-
-  } catch (error: any) {
-
-    res.status(404).json({
-      message: error.message
-    });
-
-  }
+export const getProfile = async (req: Request, res: Response): Promise<void> => {
+  res.json(await getStudentProfile(currentUser(req).id));
 };
 
-export const updateProfile = async (
-  req: Request,
-  res: Response
-): Promise<void> => {
-
-  try {
-
-    const user = (req as any).user;
-
-    const {
-      skills,
-      experienceYears
-    } = req.body;
-
-    const result =
-      await updateStudentProfile(
-        user.id,
-        skills,
-        experienceYears
-      );
-
-    res.status(200).json(result);
-
-  } catch (error: any) {
-
-    res.status(400).json({
-      message: error.message
-    });
-
-  }
+export const updateProfile = async (req: Request, res: Response): Promise<void> => {
+  const { skills, experienceYears } = req.body;
+  res.json(await upsertStudentProfile(currentUser(req).id, skills, experienceYears));
 };
 
-export const uploadResume = async (
-  req: Request,
-  res: Response
-): Promise<void>=> {
-
-  try {
-
-    const user =
-      (req as any).user;
-
-    const file =
-      req.file;
-
-    if (!file) {
-
-      res.status(400).json({
-        message:
-          "Resume required"
-      });
-
-      return;
-    }
-
-    const result =
-      await updateResumeUrl(
-        user.id,
-        file.path
-      );
-
-    res.status(200).json(result);
-
-  } catch (error: any) {
-
-    res.status(400).json({
-      message:
-        error.message
-    });
-
-  }
+export const uploadResume = async (req: Request, res: Response): Promise<void> => {
+  if (!req.file) throw AppError.badRequest("Resume file is required (field name: resume)", "VALIDATION_ERROR");
+  res.json(await processResumeUpload(currentUser(req).id, req.file));
 };
 
-export const getMyReports =
-async (
-  req: Request,
-  res: Response
-): Promise<void> => {
+export const getResume = async (req: Request, res: Response): Promise<void> => {
+  res.json(await getResumeRecord(currentUser(req).id));
+};
 
-  try {
+export const downloadResume = async (req: Request, res: Response): Promise<void> => {
+  const { path: filePath, name } = await getResumeFilePath(currentUser(req).id);
+  // older uploads were stored in the flat uploads/ folder
+  const legacy = resolveUploadPath("", filePath.split(/[\\/]/).pop() ?? "");
+  const target = fs.existsSync(filePath) ? filePath : legacy;
+  if (!fs.existsSync(target)) throw AppError.notFound("Resume file not found");
+  res.download(target, name);
+};
 
-    const user =
-      (req as any).user;
-
-    const reports =
-      await getReports(
-        user.id
-      );
-
-    res.status(200).json(
-      reports
-    );
-
-  } catch (error: any) {
-
-    res.status(400).json({
-      message:
-        error.message
-    });
-
-  }
-
+export const getMyReports = async (req: Request, res: Response): Promise<void> => {
+  res.json(await getReports(currentUser(req).id));
 };

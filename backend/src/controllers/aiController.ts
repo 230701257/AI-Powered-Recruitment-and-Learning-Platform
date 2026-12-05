@@ -1,25 +1,15 @@
 import { Request, Response } from "express";
-import { testGemini } from "../services/aiService";
+import { env } from "../config/env";
+import { aiAvailable } from "../services/ai/groqClient";
+import { chromaHealth, collectionName } from "../services/rag/vectorStore";
+import { getEmbedder } from "../services/rag/embeddings";
 
-export const testAI = async (
-  req: Request,
-  res: Response
-): Promise<void> => {
-
-  try {
-
-    const result =
-      await testGemini();
-
-    res.status(200).json({
-      response: result
-    });
-
-  } catch (error: any) {
-
-    res.status(500).json({
-      message: error.message
-    });
-
-  }
+/** Non-sensitive configuration/health snapshot. Never returns keys or secrets. */
+export const health = async (_req: Request, res: Response): Promise<void> => {
+  const chroma = await chromaHealth();
+  res.json({
+    groq: { configured: aiAvailable(), model: env.groq.model },
+    chroma: { reachable: chroma, collection: chroma ? collectionName() : null },
+    embeddings: { provider: env.embedding.provider, id: getEmbedder().id },
+  });
 };
